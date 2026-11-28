@@ -1,3 +1,201 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Camera recovery</title><link rel="stylesheet" href="/static/style.css"></head>
-<body class="share-body"><main class="card share-card"><div class="eyebrow">CAMERA RECOVERY</div><div class="camera-icon">📷</div><h1>Help recover a lost camera</h1><p class="muted">{{LABEL}}</p><p>If you have information about this camera or its whereabouts, please contact the owner. If you choose, you can share your current location to help with the recovery.</p><div class="notice"><strong>Your choice matters</strong><br>Your browser will ask for permission. Your location is sent only after you press the button below and grant permission. This page does not track you in the background.</div><button id="shareBtn" class="primary">Share my current location</button><p id="status" class="status" role="status" aria-live="polite"></p><p class="tiny">Sharing is optional. You can close this page without sharing anything.</p></main><script>const TOKEN='{{TOKEN}}';</script><script src="/static/share.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share your location</title>
+<style>
+  :root{
+    --green:#0a6b3d;
+    --green-dark:#075029;
+    --gold:#c9a227;
+    --ink:#12211a;
+    --body:#38473f;
+    --muted:#5b6b63;
+    --line:#e2e8e4;
+    --bg:#f4f7f5;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .topbar{
+    background:var(--green);
+    color:#fff;
+    border-bottom:4px solid var(--gold);
+  }
+  .topbar-inner{
+    max-width:960px;
+    margin:0 auto;
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:38px;height:38px;
+    flex:0 0 auto;
+    border-radius:50%;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.4);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+  }
+  .brand-text{
+    display:flex;flex-direction:column;line-height:1.15;
+    font-weight:700;font-size:16px;letter-spacing:.01em;
+  }
+  .brand-text small{
+    font-weight:500;font-size:12px;opacity:.85;letter-spacing:.04em;
+  }
+
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:36px 34px 30px;
+    margin:40px 0 0;
+    box-shadow:0 10px 28px rgba(10,50,30,.06);
+  }
+
+  .eyebrow{
+    margin:0 0 10px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--green);
+  }
+
+  h1{
+    margin:0 0 14px;
+    font-size:clamp(26px,4vw,34px);
+    line-height:1.2;
+    letter-spacing:-.01em;
+  }
+
+  .body-text{
+    margin:0 0 24px;
+    font-size:16px;
+    line-height:1.65;
+    color:var(--body);
+  }
+
+  .notice{
+    background:#f7faf8;
+    border:1px solid var(--line);
+    border-left:4px solid var(--green);
+    border-radius:8px;
+    padding:18px 20px;
+    margin:0 0 26px;
+  }
+  .notice strong{
+    display:block;
+    margin-bottom:10px;
+    font-size:14px;
+    letter-spacing:.02em;
+    color:var(--ink);
+  }
+  .notice ul{
+    margin:0;
+    padding-left:18px;
+    color:var(--muted);
+    font-size:14.5px;
+    line-height:1.6;
+  }
+  .notice li{margin:5px 0}
+
+  .primary{
+    display:block;
+    width:100%;
+    padding:16px 20px;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    color:#fff;
+    background:var(--green);
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .15s ease, transform .05s ease;
+  }
+  .primary:hover{background:var(--green-dark)}
+  .primary:active{transform:translateY(1px)}
+  .primary:focus-visible{
+    outline:3px solid rgba(10,107,61,.35);
+    outline-offset:2px;
+  }
+  .primary[disabled]{
+    opacity:.55;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  .status{
+    margin:14px 0 0;
+    min-height:1.2em;
+    font-size:14.5px;
+    line-height:1.5;
+    color:var(--green-dark);
+  }
+
+  .footnote{
+    margin:18px 0 48px;
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  @media (max-width:520px){
+    .card{padding:28px 22px 24px;border-radius:12px;margin-top:24px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand-mark" aria-hidden="true">◎</span>
+    <span class="brand-text">
+      Apna ghr Apni Chat Program
+      <small></small>
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- <section class="card">
+    <p class="eyebrow">Location services</p>
+    <h1>Share your current location</h1>
+
+    <p class="body-text">
+      Press the button below to send your current location.
+    </p>
+
+    <div class="notice">
+      <strong>How it works</strong>
+      <ul>
+        <li>Your browser will ask for permission.</li>
+        <li>Your location is sent only after you press the button and grant permission.</li>
+      </ul>
+    </div> -->
+
+    <button id="shareBtn" class="primary" type="button">Register/button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="footnote"></p>
+</main>
+
+<script>const TOKEN='{{TOKEN}}';</script>
+<script src="/static/share.js"></script>
+</body>
+</html>
